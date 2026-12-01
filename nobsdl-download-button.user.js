@@ -40,7 +40,7 @@
 // @name:mr      📥 मोफत ऑल-इन-वन व्हिडिओ डाउनलोडर – YouTube, TikTok, Instagram, X, Facebook आणि अधिक (HD MP4/MP3)
 // @name:ne      📥 निःशुल्क अल-इन-वन भिडियो डाउनलोडर – YouTube, TikTok, Instagram, X, Facebook र थप (HD MP4/MP3)
 // @namespace    https://nobsdl.com/
-// @version      2.7.1
+// @version      2.8.0
 // @description  Downloads right on the page through NoBsDL's own service: no third-party converter site, no popups, no forced redirects. Pick a real MP4 or MP3 quality with its file size, watch live progress, and the file goes straight to your downloads. YouTube (incl. Shorts), TikTok, Instagram, X/Twitter, Facebook, Reddit, Twitch clips, Dailymotion, Pinterest, Bluesky, Streamable, Imgur, 9GAG, Odysee, Rutube, OK.ru, Bilibili, SoundCloud, Bandcamp and Mixcloud. By NoBsDL.
 // @description:ro  Prin serviciul propriu NoBsDL: fără site-uri terțe, fără popup-uri, fără redirecționări forțate. Descarcă video MP4 și audio MP3 fără să părăsești pagina. Alegi o calitate reală cu mărimea fișierului, vezi progresul live de pe server, iar fișierul ajunge direct în descărcările browserului. YouTube (inclusiv Shorts), TikTok, Instagram, X, Facebook, Reddit, SoundCloud.
 // @description:es  Con el servicio propio de NoBsDL: sin webs de terceros, sin ventanas emergentes, sin redirecciones forzadas. Descarga vídeos en MP4 y audio en MP3 sin salir de la página. Elige una calidad real con su tamaño, mira el progreso en vivo y el archivo llega directo a tus descargas. YouTube (incl. Shorts), TikTok, Instagram, X, Facebook, Reddit, SoundCloud.
@@ -188,6 +188,7 @@
     "NoBsDL couldn’t process this link.", "NoBsDL isn’t available in your country.",
     "NoBsDL returned an unexpected answer. Try again.", "NoBsDL returned an unexpected file link.", "{0} feed",
     "Turn the buttons on videos on/off", "Download progress", "Already paid? Refresh",
+    "Android & Windows app",
   ];
   const UI_TEXT = {
     "zh-CN": [
@@ -208,7 +209,7 @@
       "无法连接 NoBsDL。请检查网络连接。", "NoBsDL 响应超时。请重试。",
       "NoBsDL 无法处理此链接。", "NoBsDL 在你所在的国家/地区不可用。",
       "NoBsDL 返回了意外的响应。请重试。", "NoBsDL 返回了意外的文件链接。", "{0} 信息流",
-      "开启/关闭视频上的按钮", "下载进度", "已付款？刷新",
+      "开启/关闭视频上的按钮", "下载进度", "已付款？刷新", "Android 与 Windows 应用",
     ],
     "zh-TW": [
       "等待空閒的下載位置", "正在連線至 {0}", "正在 NoBsDL 上下載", "正在合併影片和音訊",
@@ -228,7 +229,7 @@
       "無法連線至 NoBsDL。請檢查網路連線。", "NoBsDL 回應逾時。請重試。",
       "NoBsDL 無法處理此連結。", "NoBsDL 在你所在的國家/地區無法使用。",
       "NoBsDL 傳回了非預期的回應。請重試。", "NoBsDL 傳回了非預期的檔案連結。", "{0} 動態",
-      "開啟/關閉影片上的按鈕", "下載進度", "已付款？重新整理",
+      "開啟/關閉影片上的按鈕", "下載進度", "已付款？重新整理", "Android 與 Windows 應用程式",
     ],
     ru: [
       "Ожидание свободного слота", "Подключение к {0}", "Загрузка на NoBsDL", "Объединение видео и звука",
@@ -248,7 +249,7 @@
       "Нет связи с NoBsDL. Проверьте подключение.", "NoBsDL слишком долго не отвечает. Попробуйте снова.",
       "NoBsDL не удалось обработать эту ссылку.", "NoBsDL недоступен в вашей стране.",
       "NoBsDL вернул неожиданный ответ. Попробуйте снова.", "NoBsDL вернул неожиданную ссылку на файл.", "Лента {0}",
-      "Включить/выключить кнопки на видео", "Ход загрузки", "Уже оплатили? Обновить",
+      "Включить/выключить кнопки на видео", "Ход загрузки", "Уже оплатили? Обновить", "Приложение для Android и Windows",
     ],
     uk: [
       "Очікування вільного слота", "Підключення до {0}", "Завантаження на NoBsDL", "Об’єднання відео та звуку",
@@ -268,7 +269,7 @@
       "Немає зв’язку з NoBsDL. Перевірте підключення.", "NoBsDL занадто довго не відповідає. Спробуйте ще раз.",
       "NoBsDL не вдалося обробити це посилання.", "NoBsDL недоступний у вашій країні.",
       "NoBsDL повернув неочікувану відповідь. Спробуйте ще раз.", "NoBsDL повернув неочікуване посилання на файл.", "Стрічка {0}",
-      "Увімкнути/вимкнути кнопки на відео", "Хід завантаження", "Уже оплатили? Оновити",
+      "Увімкнути/вимкнути кнопки на відео", "Хід завантаження", "Уже оплатили? Оновити", "Застосунок для Android і Windows",
     ],
     es: [
       "Esperando un hueco libre de descarga", "Conectando con {0}", "Descargando en NoBsDL", "Uniendo vídeo y audio",
@@ -288,7 +289,7 @@
       "No se puede conectar con NoBsDL. Revisa tu conexión.", "NoBsDL tardó demasiado en responder. Inténtalo de nuevo.",
       "NoBsDL no pudo procesar este enlace.", "NoBsDL no está disponible en tu país.",
       "NoBsDL devolvió una respuesta inesperada. Inténtalo de nuevo.", "NoBsDL devolvió un enlace de archivo inesperado.", "Feed de {0}",
-      "Activar/desactivar los botones en los vídeos", "Progreso de la descarga", "¿Ya pagaste? Actualizar",
+      "Activar/desactivar los botones en los vídeos", "Progreso de la descarga", "¿Ya pagaste? Actualizar", "App para Android y Windows",
     ],
     pt: [
       "Aguardando uma vaga de download", "Conectando a {0}", "Baixando no NoBsDL", "Juntando vídeo e áudio",
@@ -308,7 +309,7 @@
       "Não foi possível conectar ao NoBsDL. Verifique sua conexão.", "O NoBsDL demorou demais para responder. Tente de novo.",
       "O NoBsDL não conseguiu processar este link.", "O NoBsDL não está disponível no seu país.",
       "O NoBsDL retornou uma resposta inesperada. Tente de novo.", "O NoBsDL retornou um link de arquivo inesperado.", "Feed do {0}",
-      "Ativar/desativar os botões nos vídeos", "Progresso do download", "Já pagou? Atualizar",
+      "Ativar/desativar os botões nos vídeos", "Progresso do download", "Já pagou? Atualizar", "App para Android e Windows",
     ],
     fr: [
       "En attente d’un créneau de téléchargement", "Connexion à {0}", "Téléchargement sur NoBsDL", "Fusion de la vidéo et de l’audio",
@@ -328,7 +329,7 @@
       "Impossible de joindre NoBsDL. Vérifiez votre connexion.", "NoBsDL a mis trop de temps à répondre. Réessayez.",
       "NoBsDL n’a pas pu traiter ce lien.", "NoBsDL n’est pas disponible dans votre pays.",
       "NoBsDL a renvoyé une réponse inattendue. Réessayez.", "NoBsDL a renvoyé un lien de fichier inattendu.", "Fil {0}",
-      "Activer/désactiver les boutons sur les vidéos", "Progression du téléchargement", "Déjà payé ? Actualiser",
+      "Activer/désactiver les boutons sur les vidéos", "Progression du téléchargement", "Déjà payé ? Actualiser", "App Android et Windows",
     ],
     de: [
       "Warte auf einen freien Download-Platz", "Verbinde mit {0}", "Lädt auf NoBsDL herunter", "Video und Audio werden zusammengefügt",
@@ -348,7 +349,7 @@
       "NoBsDL ist nicht erreichbar. Prüfe deine Verbindung.", "NoBsDL hat zu lange gebraucht. Versuche es erneut.",
       "NoBsDL konnte diesen Link nicht verarbeiten.", "NoBsDL ist in deinem Land nicht verfügbar.",
       "NoBsDL hat eine unerwartete Antwort geliefert. Versuche es erneut.", "NoBsDL hat einen unerwarteten Dateilink geliefert.", "{0}-Feed",
-      "Buttons auf Videos ein/aus", "Download-Fortschritt", "Schon bezahlt? Aktualisieren",
+      "Buttons auf Videos ein/aus", "Download-Fortschritt", "Schon bezahlt? Aktualisieren", "Android- & Windows-App",
     ],
     it: [
       "In attesa di uno slot di download libero", "Connessione a {0}", "Download su NoBsDL", "Unione di video e audio",
@@ -368,7 +369,7 @@
       "Impossibile raggiungere NoBsDL. Controlla la connessione.", "NoBsDL ha impiegato troppo a rispondere. Riprova.",
       "NoBsDL non è riuscito a elaborare questo link.", "NoBsDL non è disponibile nel tuo paese.",
       "NoBsDL ha restituito una risposta inattesa. Riprova.", "NoBsDL ha restituito un link al file inatteso.", "Feed di {0}",
-      "Attiva/disattiva i pulsanti sui video", "Avanzamento del download", "Hai già pagato? Aggiorna",
+      "Attiva/disattiva i pulsanti sui video", "Avanzamento del download", "Hai già pagato? Aggiorna", "App Android e Windows",
     ],
     pl: [
       "Czekam na wolne miejsce pobierania", "Łączenie z {0}", "Pobieranie na NoBsDL", "Łączenie obrazu i dźwięku",
@@ -388,7 +389,7 @@
       "Brak połączenia z NoBsDL. Sprawdź połączenie.", "NoBsDL odpowiadał zbyt długo. Spróbuj ponownie.",
       "NoBsDL nie mógł przetworzyć tego linku.", "NoBsDL nie jest dostępny w Twoim kraju.",
       "NoBsDL zwrócił nieoczekiwaną odpowiedź. Spróbuj ponownie.", "NoBsDL zwrócił nieoczekiwany link do pliku.", "Kanał {0}",
-      "Włącz/wyłącz przyciski na filmach", "Postęp pobierania", "Już zapłacone? Odśwież",
+      "Włącz/wyłącz przyciski na filmach", "Postęp pobierania", "Już zapłacone? Odśwież", "Aplikacja Android i Windows",
     ],
     tr: [
       "Boş bir indirme yeri bekleniyor", "{0} sitesine bağlanılıyor", "NoBsDL'de indiriliyor", "Video ve ses birleştiriliyor",
@@ -408,7 +409,7 @@
       "NoBsDL'ye ulaşılamıyor. Bağlantınızı kontrol edin.", "NoBsDL çok geç yanıt verdi. Tekrar deneyin.",
       "NoBsDL bu bağlantıyı işleyemedi.", "NoBsDL ülkenizde kullanılamıyor.",
       "NoBsDL beklenmeyen bir yanıt verdi. Tekrar deneyin.", "NoBsDL beklenmeyen bir dosya bağlantısı verdi.", "{0} akışı",
-      "Videolardaki düğmeleri aç/kapat", "İndirme ilerlemesi", "Ödeme yaptınız mı? Yenile",
+      "Videolardaki düğmeleri aç/kapat", "İndirme ilerlemesi", "Ödeme yaptınız mı? Yenile", "Android ve Windows uygulaması",
     ],
     id: [
       "Menunggu slot unduhan kosong", "Menghubungkan ke {0}", "Mengunduh di NoBsDL", "Menggabungkan video dan audio",
@@ -428,7 +429,7 @@
       "Tidak dapat terhubung ke NoBsDL. Periksa koneksi Anda.", "NoBsDL terlalu lama merespons. Coba lagi.",
       "NoBsDL tidak dapat memproses tautan ini.", "NoBsDL tidak tersedia di negara Anda.",
       "NoBsDL memberikan respons yang tidak terduga. Coba lagi.", "NoBsDL memberikan tautan file yang tidak terduga.", "Feed {0}",
-      "Aktifkan/nonaktifkan tombol pada video", "Progres unduhan", "Sudah bayar? Muat ulang",
+      "Aktifkan/nonaktifkan tombol pada video", "Progres unduhan", "Sudah bayar? Muat ulang", "Aplikasi Android & Windows",
     ],
     vi: [
       "Đang chờ lượt tải trống", "Đang kết nối tới {0}", "Đang tải trên NoBsDL", "Đang ghép video và âm thanh",
@@ -448,7 +449,7 @@
       "Không kết nối được NoBsDL. Hãy kiểm tra kết nối.", "NoBsDL phản hồi quá lâu. Hãy thử lại.",
       "NoBsDL không xử lý được liên kết này.", "NoBsDL không khả dụng ở quốc gia của bạn.",
       "NoBsDL trả về phản hồi không mong đợi. Hãy thử lại.", "NoBsDL trả về liên kết tệp không mong đợi.", "Bảng tin {0}",
-      "Bật/tắt nút trên video", "Tiến trình tải", "Đã thanh toán? Làm mới",
+      "Bật/tắt nút trên video", "Tiến trình tải", "Đã thanh toán? Làm mới", "Ứng dụng Android & Windows",
     ],
     ja: [
       "空きスロットを待っています", "{0} に接続中", "NoBsDL でダウンロード中", "映像と音声を結合中",
@@ -468,7 +469,7 @@
       "NoBsDL に接続できません。接続を確認してください。", "NoBsDL の応答に時間がかかりすぎました。もう一度お試しください。",
       "NoBsDL はこのリンクを処理できませんでした。", "NoBsDL はお住まいの国では利用できません。",
       "NoBsDL から予期しない応答がありました。もう一度お試しください。", "NoBsDL から予期しないファイルリンクが返されました。", "{0} のフィード",
-      "動画上のボタンをオン/オフ", "ダウンロードの進行状況", "支払い済みですか？更新",
+      "動画上のボタンをオン/オフ", "ダウンロードの進行状況", "支払い済みですか？更新", "Android・Windows アプリ",
     ],
     ko: [
       "빈 다운로드 슬롯을 기다리는 중", "{0}에 연결 중", "NoBsDL에서 다운로드 중", "영상과 오디오 합치는 중",
@@ -488,7 +489,7 @@
       "NoBsDL에 연결할 수 없습니다. 연결을 확인하세요.", "NoBsDL 응답이 너무 오래 걸렸습니다. 다시 시도하세요.",
       "NoBsDL이 이 링크를 처리하지 못했습니다.", "NoBsDL은 현재 국가에서 사용할 수 없습니다.",
       "NoBsDL이 예상치 못한 응답을 보냈습니다. 다시 시도하세요.", "NoBsDL이 예상치 못한 파일 링크를 보냈습니다.", "{0} 피드",
-      "동영상 위 버튼 켜기/끄기", "다운로드 진행률", "이미 결제하셨나요? 새로고침",
+      "동영상 위 버튼 켜기/끄기", "다운로드 진행률", "이미 결제하셨나요? 새로고침", "Android 및 Windows 앱",
     ],
   };
 
@@ -1323,7 +1324,8 @@
     .card.locked .s { color: #fbbf24; }
     .note { margin: 12px 0 0; font-size: 11px; color: #94a3b8; }
     .note a, .foot a { color: #a5b4fc; }
-    .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-top: 1px solid rgba(148,163,184,.14); font-size: 11px; color: #94a3b8; }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; padding: 10px 14px; border-top: 1px solid rgba(148,163,184,.14); font-size: 11px; color: #94a3b8; }
+    .foot-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
     .status-line { font-size: 12px; color: #cbd5e1; text-align: center; font-variant-numeric: tabular-nums; min-height: 1.4em; }
     .steps { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); list-style: none; margin: 4px 0 12px; padding: 0; font-size: 10.5px; font-weight: 750; }
     .steps li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; color: #64748b; }
@@ -1383,6 +1385,14 @@
       ? "Open this YouTube playlist in NoBsDL"
       : "Open this " + targetPage.name + " page in NoBsDL with " + output.toUpperCase() + " first");
     return anchor;
+  }
+
+  function isIosDevice(nav) {
+    const n = nav || (typeof navigator === "object" && navigator) || {};
+    const ua = String(n.userAgent || "");
+    if (/iPhone|iPad|iPod/i.test(ua)) return true;
+    const platform = String(n.platform || "");
+    return /Mac/i.test(platform || ua) && Number(n.maxTouchPoints || 0) > 1;
   }
 
   // Phone-sized screens get a round button and a bottom sheet.
@@ -1553,9 +1563,13 @@
 
     function footer() {
       const href = state.target ? targetUrl(state.target.page, state.target.url, primaryOutput()) : NOBSDL_ORIGIN + matchedPage.route;
+      const links = el("span", {class: "foot-links"}, [
+        isIosDevice() ? null : externalLink(NOBSDL_ORIGIN + "/apps", t("Android & Windows app")),
+        externalLink(href, t("Open on NoBsDL ↗")),
+      ]);
       return el("div", {class: "foot"}, [
         el("span", {text: t("No popups. No forced redirects.")}),
-        externalLink(href, t("Open on NoBsDL ↗")),
+        links,
       ]);
     }
 
@@ -2088,7 +2102,7 @@
   const api = {
     NOBSDL_ORIGIN, VIDEO_AUDIO, pageFor, realYoutubePlaylist, sourceUrlFor, targetUrl,
     normalizeChoices, downloadParams, progressView, safeFileUrl, safeStatusPath, formatSize,
-    feedPageFor, findFeedTarget, readDock, singleVideoUrl, t, setLocale, pickLocale, UI_KEYS, UI_TEXT,
+    feedPageFor, findFeedTarget, readDock, singleVideoUrl, isIosDevice, t, setLocale, pickLocale, UI_KEYS, UI_TEXT,
   };
   if (typeof module === "object" && module.exports) {
     module.exports = api;

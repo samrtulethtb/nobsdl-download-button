@@ -125,6 +125,10 @@ does the same by hand.
 The script does not bypass logins, private-media controls, paywalls or DRM.
 Download only media you are allowed to save.
 
+## Apps
+
+Prefer a standalone app? NoBsDL also offers an Android app (APK) and a Windows Beta installer using the same service: [nobsdl.com/apps](https://nobsdl.com/apps).
+
 ## Guides on nobsdl.com
 
 - [How to download a video from a link](https://nobsdl.com/guides/download-video-from-link)

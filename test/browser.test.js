@@ -123,6 +123,7 @@ async function main() {
     const popupPromise = context.waitForEvent('page');
     await shadow(page, '.card.locked').click();
     const popup = await popupPromise;
+    await popup.waitForURL('https://nobsdl.com/supporter', {timeout: 5000}).catch(() => {});
     check('a locked choice opens the Supporter page and starts no job', popup.url() === 'https://nobsdl.com/supporter' && !calls.some((c) => c.startsWith('/download')), {url: popup.url(), calls});
     await popup.close();
 

@@ -7,6 +7,7 @@ in the corner), pick a quality, and the file goes straight to your browser's
 downloads — no new tab, no copy-pasting links, no captcha pages.
 
 **🆕 What's new**
+- **2.8** — quiet link to the Android & Windows apps in the panel footer (hidden on iPhone/iPad).
 - **2.7** — if you chose "Not now" on the rating note, it asks once more after your 15th file, then never again.
 - **2.6.1** — bought a Supporter pass from the panel? Come back to the tab and the locked qualities unlock, no reload needed.
 - **2.6** — the panel speaks your language (15 languages, from 简体中文 to Español).
@@ -118,6 +119,8 @@ bought there shows at once (or tap **Already paid? Refresh**).
 - YouTube playlists open NoBsDL's playlist tool (pick items and format, ZIP).
 - Private, login-only, paywalled or DRM content is not supported.
 - Download only media you are allowed to save.
+
+**Also as an app:** Android (APK) and Windows (Beta) at [nobsdl.com/apps](https://nobsdl.com/apps).
 
 **Also from NoBsDL:** the
 [Reddit userscript](https://greasyfork.org/scripts/601622) saves Reddit images

@@ -402,3 +402,27 @@ test("2.6 panel language: complete translations, same placeholders, English fall
   assert.equal(t("Download"), "Download");
   setLocale("en");
 });
+
+test("2.8.0 panel footer: quiet /apps link translated in all locales and hidden on iPhone/iPad", () => {
+  const {isIosDevice, UI_KEYS, UI_TEXT, t, setLocale} = require(SCRIPT.pathname);
+  const source = readFileSync(SCRIPT, "utf8");
+  const header = source.slice(0, source.indexOf("// ==/UserScript=="));
+  assert.match(header, /^\/\/ @version\s+2\.8\.0$/m);
+  assert.match(source, /externalLink\(NOBSDL_ORIGIN \+ "\/apps", t\("Android & Windows app"\)\)/);
+  assert.match(source, /isIosDevice\(\) \? null : externalLink\(NOBSDL_ORIGIN \+ "\/apps"/);
+  assert.ok(UI_KEYS.includes("Android & Windows app"));
+  for (const locale of Object.keys(UI_TEXT)) {
+    setLocale(locale);
+    assert.ok(t("Android & Windows app").trim().length > 0, locale);
+  }
+  setLocale("en");
+  // Hidden on iPhone, iPad, iPod, and iPadOS desktop-mode Safari.
+  assert.equal(isIosDevice({userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X)"}), true);
+  assert.equal(isIosDevice({userAgent: "Mozilla/5.0 (iPad; CPU OS 17_5 like Mac OS X)"}), true);
+  assert.equal(isIosDevice({userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", platform: "MacIntel", maxTouchPoints: 5}), true);
+  // Shown on Android, Windows, macOS desktop, and Linux.
+  assert.equal(isIosDevice({userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) Mobile", platform: "Linux armv8l", maxTouchPoints: 5}), false);
+  assert.equal(isIosDevice({userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", platform: "Win32", maxTouchPoints: 10}), false);
+  assert.equal(isIosDevice({userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", platform: "MacIntel", maxTouchPoints: 0}), false);
+  assert.equal(isIosDevice({userAgent: "Mozilla/5.0 (X11; Linux x86_64)", platform: "Linux x86_64", maxTouchPoints: 0}), false);
+});
