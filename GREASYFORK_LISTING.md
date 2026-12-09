@@ -1,4 +1,4 @@
-## ⬇️ Download videos and audio right on the page
+## 🚀 Download in 2 clicks, right on the page: no redirects, no converter sites
 
 <img src="https://raw.githubusercontent.com/samrtulethtb/nobsdl-download-button/main/media/demo.gif" alt="Click Download, pick a real quality, watch live progress, the file is saved" width="430">
 

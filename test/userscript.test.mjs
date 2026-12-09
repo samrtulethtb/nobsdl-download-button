@@ -407,7 +407,7 @@ test("2.8.0 panel footer: quiet /apps link translated in all locales and hidden 
   const {isIosDevice, UI_KEYS, UI_TEXT, t, setLocale} = require(SCRIPT.pathname);
   const source = readFileSync(SCRIPT, "utf8");
   const header = source.slice(0, source.indexOf("// ==/UserScript=="));
-  assert.match(header, /^\/\/ @version\s+2\.8\.0$/m);
+  assert.match(header, /^\/\/ @version\s+2\.(?:8|9)\.\d+$/m);
   assert.match(source, /externalLink\(NOBSDL_ORIGIN \+ "\/apps", t\("Android & Windows app"\)\)/);
   assert.match(source, /isIosDevice\(\) \? null : externalLink\(NOBSDL_ORIGIN \+ "\/apps"/);
   assert.ok(UI_KEYS.includes("Android & Windows app"));
@@ -425,4 +425,20 @@ test("2.8.0 panel footer: quiet /apps link translated in all locales and hidden 
   assert.equal(isIosDevice({userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", platform: "Win32", maxTouchPoints: 10}), false);
   assert.equal(isIosDevice({userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", platform: "MacIntel", maxTouchPoints: 0}), false);
   assert.equal(isIosDevice({userAgent: "Mozilla/5.0 (X11; Linux x86_64)", platform: "Linux x86_64", maxTouchPoints: 0}), false);
+});
+
+test("2.9.0 listing: every title leads with the rocket, names the 4 big sites and says it has no redirects in English", () => {
+  const source = readFileSync(SCRIPT, "utf8");
+  const header = source.slice(0, source.indexOf("// ==/UserScript=="));
+  assert.match(header, /^\/\/ @name\s+🚀 Free Video & Music Downloader – .* ⚡ MP4\/MP3, No Redirects$/m);
+  assert.match(header, /^\/\/ @description\s+⚡ Download videos & MP3 right on the page/m);
+  const names = [...header.matchAll(/^\/\/ @name(?::\S+)?\s+(.*)$/gm)].map((m) => m[1]);
+  assert.equal(names.length, 40);
+  for (const name of names) {
+    assert.ok(name.startsWith("🚀 ") && name.includes("⚡"), name);
+    for (const site of ["YouTube", "TikTok", "Instagram", "X"]) assert.ok(name.includes(site), `${site}: ${name}`);
+    assert.ok(name.includes("16"), name);
+  }
+  const descs = [...header.matchAll(/^\/\/ @description(?::\S+)?\s+(.*)$/gm)].map((m) => m[1]);
+  for (const d of descs) assert.ok(d.startsWith("⚡"), d);
 });
