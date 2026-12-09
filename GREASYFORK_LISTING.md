@@ -7,6 +7,7 @@ in the corner), pick a quality, and the file goes straight to your browser's
 downloads — no new tab, no copy-pasting links, no captcha pages.
 
 **🆕 What's new**
+- **2.9.1** — fixes: a proxy or captive-portal page no longer shows as "no formats" (you get "Try again"), switching clips on YouTube within 2 seconds no longer downloads the previous one, locked qualities keep their file size, no more button on `i.redd.it` images, and "Already paid? Refresh" is a small link.
 - **2.8** — quiet link to the Android & Windows apps in the panel footer (hidden on iPhone/iPad).
 - **2.7** — if you chose "Not now" on the rating note, it asks once more after your 15th file, then never again.
 - **2.6.1** — bought a Supporter pass from the panel? Come back to the tab and the locked qualities unlock, no reload needed.

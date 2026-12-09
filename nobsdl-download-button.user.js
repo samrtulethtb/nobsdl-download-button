@@ -40,7 +40,7 @@
 // @name:mr      🚀 मोफत व्हिडिओ आणि संगीत डाउनलोडर – YouTube, TikTok, Instagram, X आणि अजून 16 ⚡ पुनर्निर्देशन नाहीत
 // @name:ne      🚀 निःशुल्क भिडियो र संगीत डाउनलोडर – YouTube, TikTok, Instagram, X र थप 16 ⚡ पुनर्निर्देशन छैन
 // @namespace    https://nobsdl.com/
-// @version      2.9.0
+// @version      2.9.1
 // @description  ⚡ Download videos & MP3 right on the page in 2 clicks: no converter sites, no redirects, no popups, no captchas. Hover any video or thumbnail, hit ⬇ Download, pick a real MP4 quality or MP3 with its file size, watch live progress, done. YouTube (Shorts, Music, playlists), TikTok, Instagram Reels, X/Twitter, Facebook, Reddit, Twitch, SoundCloud, Bilibili, Pinterest, Bluesky, Dailymotion & more. Works on phones too. Powered by NoBsDL's own servers.
 // @description:ro  ⚡ Descarcă video și MP3 direct pe pagină, în 2 clicuri: fără convertoare, fără redirecționări, fără popup-uri, fără captcha. Treci cu mouse-ul peste un videoclip, apasă ⬇ Descarcă, alege o calitate MP4 reală sau MP3 cu dimensiunea fișierului, urmărește progresul live. YouTube (Shorts, Music, playlisturi), TikTok, Instagram Reels, X/Twitter, Facebook, Reddit, Twitch, SoundCloud, Bilibili, Pinterest, Bluesky, Dailymotion și altele. Merge și pe telefon. Pe serverele proprii NoBsDL.
 // @description:es  ⚡ Descarga vídeos y MP3 en la página en 2 clics: sin webs de conversión, sin redirecciones, sin ventanas emergentes, sin captchas. Pasa el cursor sobre un vídeo, pulsa ⬇ Descargar, elige una calidad MP4 real o MP3 con su tamaño de archivo y mira el progreso en vivo. YouTube (Shorts, Music, listas), TikTok, Instagram Reels, X/Twitter, Facebook, Reddit, Twitch, SoundCloud, Bilibili, Pinterest, Bluesky, Dailymotion y más. Funciona en el móvil. Con los servidores propios de NoBsDL.
@@ -630,7 +630,8 @@
     }
 
     if (hostIs(host, "reddit.com") || hostIs(host, "redd.it")) {
-      const direct = hostIs(host, "redd.it") && host !== "reddit.com" && Boolean(parts[0]);
+      // redd.it short links and v.redd.it videos; i.redd.it and preview.redd.it are images.
+      const direct = (host === "redd.it" || host === "v.redd.it") && Boolean(parts[0]);
       const post = /\/(?:r\/[^/]+\/)?comments\/[A-Za-z0-9]+/i.test(path);
       return direct || post
         ? page("reddit", "Reddit", "single", "/reddit-downloader", VIDEO_AUDIO)
@@ -955,10 +956,12 @@
         if (!bigEnough(rect)) continue;
         const hit = cache && cache.get(node);
         let url;
-        if (hit && Date.now() - hit.at < 2000) url = hit.url;
+        // The player node is reused when a single-page app switches clips:
+        // the cached answer is only for the page it was read on.
+        if (hit && hit.base === base && Date.now() - hit.at < 2000) url = hit.url;
         else {
           url = videoTargetUrl(node, doc);
-          if (cache) cache.set(node, {url, at: Date.now()});
+          if (cache) cache.set(node, {url, at: Date.now(), base});
         }
         if (url) return {url, rect};
         continue;
@@ -1159,6 +1162,21 @@
     return {mode, fraction, text, step: PHASE_STEP[phase] || 0};
   }
 
+  // The next {phase, progress} while a job runs. Phases never go back; the
+  // measured fraction never goes back; a status that reports no progress
+  // clears what was shown before when the phase changed or the job is
+  // queued (nothing stale stays on screen).
+  function mergeProgress(phase, progress, next, nextProgress) {
+    if (PHASE_ORDER.indexOf(next) < PHASE_ORDER.indexOf(phase)) next = phase;
+    if (nextProgress && typeof nextProgress === "object") {
+      const prev = progress && typeof progress.fraction === "number" ? progress.fraction : null;
+      const merged = Object.assign({}, nextProgress);
+      if (prev !== null && typeof merged.fraction === "number" && merged.fraction < prev) merged.fraction = prev;
+      return {phase: next, progress: merged};
+    }
+    return {phase: next, progress: next !== phase || next === "queued" ? null : progress};
+  }
+
   // ── Transport ──────────────────────────────────────────────────────────
   function gmRequestFunction() {
     try {
@@ -1189,10 +1207,18 @@
         headers: {Accept: "application/json"},
         timeout: timeout || 45000,
         onload: (response) => {
-          let data = {};
-          try { data = JSON.parse(response.responseText || "{}"); } catch (_) { data = {}; }
-          if (!data || typeof data !== "object" || Array.isArray(data)) data = {};
           const status = Number(response.status) || 0;
+          let data = null;
+          try { data = JSON.parse(response.responseText || ""); } catch (_) { data = null; }
+          const isObject = Boolean(data) && typeof data === "object" && !Array.isArray(data);
+          // A 2xx answer that is not a JSON object (a proxy page, a captive
+          // portal, an empty body) is not an answer from NoBsDL: retryable,
+          // never "no formats" and never progress.
+          if (status >= 200 && status < 300 && !isObject) {
+            fail(t("NoBsDL returned an unexpected answer. Try again."));
+            return;
+          }
+          if (!isObject) data = {};
           if (status >= 200 && status < 300 && data.status !== "error" && data.ok !== false) {
             resolve(data);
             return;
@@ -1346,6 +1372,9 @@
     .error { padding: 10px 12px; border: 1px solid rgba(248,113,113,.35); border-radius: 12px; background: rgba(127,29,29,.25); color: #fecaca; font-size: 12.5px; }
     .rate { margin-top: 10px; padding: 9px 11px; border-radius: 12px; background: rgba(99,102,241,.14); font-size: 12px; color: #c7d2fe; }
     .rate a { color: #67e8f9; font-weight: 800; }
+    .note .linkbtn { padding: 0; border: 0; background: none; color: #a5b4fc; font: inherit; text-decoration: underline; cursor: pointer; }
+    /* A 44 px tap area without growing the line: padding cancelled by the margin. */
+    .compact .note .linkbtn { display: inline-block; min-height: 44px; line-height: 44px; padding: 0 8px 0 0; margin: 0; }
     .rate .linkbtn { padding: 0; border: 0; background: none; color: #94a3b8; font: inherit; text-decoration: underline; cursor: pointer; }
     .result-ok { padding: 10px 12px; border: 1px solid rgba(74,222,128,.32); border-radius: 12px; background: rgba(20,83,45,.25); color: #bbf7d0; font-size: 12.5px; }
     .spinner { width: 26px; height: 26px; margin: 10px auto; border: 3px solid rgba(148,163,184,.25); border-top-color: #7771ff; border-radius: 50%; animation: spin .8s linear infinite; }
@@ -1737,7 +1766,9 @@
 
     function choiceCard(choice) {
       const badge = qualityBadge(choice);
-      const sub = choice.locked ? t("🔒 Supporter") : [formatSize(choice.sizeMb), choice.fps ? choice.fps + " fps" : ""].filter(Boolean).join(" · ") || (choice.family === "audio" ? "MP3" : "MP4");
+      const sub = choice.locked
+        ? [formatSize(choice.sizeMb), t("🔒 Supporter")].filter(Boolean).join(" · ")
+        : [formatSize(choice.sizeMb), choice.fps ? choice.fps + " fps" : ""].filter(Boolean).join(" · ") || (choice.family === "audio" ? "MP3" : "MP4");
       const label = choice.title + " " + choice.format.toUpperCase() + (choice.sizeMb ? ", " + formatSize(choice.sizeMb) : "") + (choice.locked ? ", needs NoBsDL Supporter" : "");
       return el("button", {
         class: "card" + (choice.locked ? " locked" : ""), type: "button", "aria-label": label,
@@ -1757,8 +1788,14 @@
         .map(([heading, list]) => el("div", {class: "section"}, [el("h4", {text: heading}), el("div", {class: "grid"}, list.map(choiceCard))]));
       const body = el("div", {class: "body"}, sections.length ? sections : [el("p", {class: "center", text: t("No downloadable format was found for this link.")})]);
       if (choices.some((c) => c.locked)) {
-        body.append(el("p", {class: "note"}, [t("🔒 Locked qualities need a paid "), supporterLink(t("NoBsDL Supporter key")), t(". Everything else is free.")]),
-          el("div", {class: "row"}, [el("button", {class: "btn btn-ghost", type: "button", text: t("Already paid? Refresh"), onclick: () => { state.choices = null; loadFormats(); }})]));
+        const refresh = () => { state.choices = null; loadFormats(); };
+        // The full-width button is only for someone who just went to pay (the
+        // 2 h recheck window after a 🔒 click); otherwise a small link.
+        const waiting = state.supporterCheckSince > 0 && Date.now() - state.supporterCheckSince < SUPPORTER_RECHECK_MS;
+        const note = el("p", {class: "note"}, [t("🔒 Locked qualities need a paid "), supporterLink(t("NoBsDL Supporter key")), t(". Everything else is free.")]);
+        if (!waiting) note.append(" ", el("button", {class: "linkbtn", type: "button", text: t("Already paid? Refresh"), onclick: refresh}));
+        body.append(note);
+        if (waiting) body.append(el("div", {class: "row"}, [el("button", {class: "btn btn-ghost", type: "button", text: t("Already paid? Refresh"), onclick: refresh})]));
       } else if (info.is_supporter) {
         body.append(el("p", {class: "note", text: t("✓ Supporter active on this browser.")}));
       }
@@ -1805,13 +1842,10 @@
         else setDockLabel("…", null);
       };
       const setPhase = (next, nextProgress) => {
-        if (PHASE_ORDER.indexOf(next) < PHASE_ORDER.indexOf(phase)) next = phase;
-        if (next !== phase) { phase = next; since = Date.now(); }
-        if (nextProgress && typeof nextProgress === "object") {
-          const prev = progress && typeof progress.fraction === "number" ? progress.fraction : null;
-          progress = Object.assign({}, nextProgress);
-          if (prev !== null && typeof progress.fraction === "number" && progress.fraction < prev) progress.fraction = prev;
-        }
+        const merged = mergeProgress(phase, progress, next, nextProgress);
+        if (merged.phase !== phase) since = Date.now();
+        phase = merged.phase;
+        progress = merged.progress;
         render();
       };
       render();
@@ -2103,6 +2137,7 @@
     NOBSDL_ORIGIN, VIDEO_AUDIO, pageFor, realYoutubePlaylist, sourceUrlFor, targetUrl,
     normalizeChoices, downloadParams, progressView, safeFileUrl, safeStatusPath, formatSize,
     feedPageFor, findFeedTarget, readDock, singleVideoUrl, isIosDevice, t, setLocale, pickLocale, UI_KEYS, UI_TEXT,
+    apiGet, mergeProgress, inlineTarget,
   };
   if (typeof module === "object" && module.exports) {
     module.exports = api;

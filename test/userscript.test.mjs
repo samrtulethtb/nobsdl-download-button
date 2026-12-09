@@ -442,3 +442,47 @@ test("2.9.0 listing: every title leads with the rocket, names the 4 big sites an
   const descs = [...header.matchAll(/^\/\/ @description(?::\S+)?\s+(.*)$/gm)].map((m) => m[1]);
   for (const d of descs) assert.ok(d.startsWith("⚡"), d);
 });
+
+test("2.9.1: a 2xx answer that is not a JSON object is a retryable \"unexpected answer\", never an empty success", async () => {
+  const {apiGet} = require(SCRIPT.pathname);
+  const raw = (status, text) => {
+    globalThis.GM_xmlhttpRequest = (opts) => setImmediate(() => opts.onload({status, responseText: text}));
+  };
+  try {
+    for (const text of ["<html>Captive portal</html>", "", "null", "[]", "42", "\"ok\""]) {
+      raw(200, text);
+      await assert.rejects(() => apiGet("/api/video-info?url=x", 1000), (e) => e.retryable === true && e.status === 0 && /unexpected answer\. Try again\./.test(e.message), JSON.stringify(text));
+    }
+    // A real object still resolves; a non-2xx HTML page is still the server error it was.
+    raw(200, "{}");
+    assert.deepEqual(await apiGet("/api/video-info?url=x", 1000), {});
+    raw(502, "<html>Bad gateway</html>");
+    await assert.rejects(() => apiGet("/api/video-info?url=x", 1000), (e) => e.retryable === true && e.status === 502);
+  } finally {
+    delete globalThis.GM_xmlhttpRequest;
+  }
+});
+
+test("2.9.1 progress while a job runs: phases and the fraction never go back; no progress clears what is stale", () => {
+  const {mergeProgress} = require(SCRIPT.pathname);
+  let state = mergeProgress("requesting", null, "queued", null);
+  assert.deepEqual(state, {phase: "queued", progress: null});
+  state = mergeProgress("queued", {queue_position: 2}, "queued", null);
+  assert.deepEqual(state, {phase: "queued", progress: null});
+  state = mergeProgress("queued", {queue_position: 2}, "connecting", null);
+  assert.deepEqual(state, {phase: "connecting", progress: null});
+  state = mergeProgress("downloading", {fraction: 0.5}, "downloading", {fraction: 0.4});
+  assert.equal(state.progress.fraction, 0.5);
+  state = mergeProgress("downloading", {fraction: 0.5}, "downloading", null);
+  assert.deepEqual(state, {phase: "downloading", progress: {fraction: 0.5}});
+  state = mergeProgress("downloading", {fraction: 0.5}, "queued", null);
+  assert.equal(state.phase, "downloading");
+});
+
+test("2.9.1 redd.it: only redd.it short links and v.redd.it videos; image hosts get no button", () => {
+  assert.equal(page("https://redd.it/abc123")?.platform, "reddit");
+  assert.equal(page("https://v.redd.it/abc123")?.platform, "reddit");
+  assert.equal(page("https://i.redd.it/abc123.jpg"), null);
+  assert.equal(page("https://preview.redd.it/abc123.jpg?width=640"), null);
+  assert.equal(page("https://redd.it/"), null);
+});

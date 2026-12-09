@@ -119,6 +119,9 @@ async function main() {
     const cards = await shadow(page, '.card').evaluateAll((els) => els.map((e) => [e.querySelector('.q').textContent, e.classList.contains('locked')]));
     check('real choices with the Supporter one locked', JSON.stringify(cards) === JSON.stringify([['480p', false], ['1080p', false], ['2160p', true], ['128 kbps', false]]), cards);
     check('locked choice is explained honestly', (await shadow(page, '.note').textContent()).includes('Locked qualities need a paid'));
+    check('locked card keeps its size next to the lock', (await shadow(page, '.card.locked .s').textContent()) === '~900 MB · 🔒 Supporter', await shadow(page, '.card.locked .s').textContent());
+    check('before any 🔒 click, "Already paid? Refresh" is a small inline link, not a full-width button',
+      (await shadow(page, '.note .linkbtn').textContent()) === 'Already paid? Refresh' && (await shadow(page, '.body .row .btn-ghost').count()) === 0);
 
     const popupPromise = context.waitForEvent('page');
     await shadow(page, '.card.locked').click();
@@ -170,7 +173,7 @@ async function main() {
     await returnToTab();
     await page.waitForTimeout(200);
     check('coming back to the tab without a 🔒 click sends nothing', infoCalls() === 1, calls);
-    check('the lock note offers "Already paid? Refresh"', (await shadow(page, '.body .row .btn-ghost').textContent()) === 'Already paid? Refresh');
+    check('the lock note offers "Already paid? Refresh" as a small inline link', (await shadow(page, '.note .linkbtn').textContent()) === 'Already paid? Refresh' && (await shadow(page, '.body .row .btn-ghost').count()) === 0);
 
     const popupPromise = context.waitForEvent('page');
     await shadow(page, '.card.locked').click();
@@ -205,12 +208,95 @@ async function main() {
     await shadow(page, '.dock .btn-primary').click();
     await shadow(page, '.card.locked').waitFor();
     supporter = true;
-    await shadow(page, '.body .row .btn-ghost').click();
+    await shadow(page, '.note .linkbtn').click();
     await page.waitForFunction(() => {
       const r = document.getElementById('nobsdl-download-widget').shadowRoot;
       return r.querySelectorAll('.card').length === 4 && !r.querySelector('.card.locked');
     });
     check('"Already paid? Refresh" re-lists and unlocks', calls.filter((c) => c.startsWith('/api/video-info')).length === 2, calls);
+    await context.close();
+  }
+
+  // 1a3. Just back from the Supporter page without a pass yet: the full-width button is for this window only.
+  {
+    const api = (route, url) => (url.pathname === '/api/video-info' ? json(route, VIDEO_INFO) : route.fulfill({contentType: 'text/html', body: '<h1>NoBsDL page</h1>'}));
+    const {context, page} = await setup(browser, {api});
+    await page.goto('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    await inject(page, true);
+    await shadow(page, '.dock .btn-primary').click();
+    await shadow(page, '.card.locked').waitFor();
+    const popupPromise = context.waitForEvent('page');
+    await shadow(page, '.card.locked').click();
+    (await popupPromise).close();
+    await page.bringToFront();
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await shadow(page, '.body .row .btn-ghost').waitFor();
+    check('after a 🔒 click the panel shows the full "Already paid? Refresh" button and no duplicate inline link',
+      (await shadow(page, '.body .row .btn-ghost').textContent()) === 'Already paid? Refresh' && (await shadow(page, '.note .linkbtn').count()) === 0);
+    await context.close();
+  }
+
+  // 1v. 2.9.1: a 2xx answer that is not a JSON object is "unexpected answer, try again", never "no formats" and never progress.
+  {
+    const {context, page, errors} = await setup(browser, {api: (route, url) => (url.pathname === '/api/video-info'
+      ? route.fulfill({status: 200, contentType: 'text/html', body: '<html>Captive portal</html>'}) : route.fulfill({contentType: 'text/html', body: '<h1>x</h1>'}))});
+    await page.goto('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    await inject(page, true);
+    await shadow(page, '.dock .btn-primary').click();
+    await shadow(page, '.error').waitFor();
+    check('formats: an HTML 200 shows "unexpected answer" with Try again, not "No downloadable format"',
+      (await shadow(page, '.error').textContent()) === 'NoBsDL returned an unexpected answer. Try again.' && (await shadow(page, '.row .btn-primary').textContent()) === 'Try again' && (await shadow(page, '.center').count()) === 0);
+    await context.close();
+    check('formats: no page errors', errors.length === 0, errors);
+  }
+  {
+    let statusCalls = 0;
+    const api = (route, url) => {
+      if (url.pathname === '/api/video-info') return json(route, VIDEO_INFO);
+      if (url.pathname === '/download') return json(route, {ok: true, status: 'processing', status_url: '/api/free-download/status/fixturejob1'});
+      if (url.pathname === '/api/free-download/status/fixturejob1') { statusCalls += 1; return route.fulfill({status: 200, contentType: 'text/html', body: ''}); }
+      return route.fulfill({contentType: 'text/html', body: '<h1>x</h1>'});
+    };
+    const {context, page} = await setup(browser, {api});
+    await page.goto('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    await page.addScriptTag({content: GM_POLYFILL});
+    await page.addScriptTag({content: SCRIPT.replace('1000 * misses', '10 * misses')});   // the retry wait, shortened for the test
+    await page.waitForTimeout(150);
+    await shadow(page, '.dock .btn-primary').click();
+    await shadow(page, '.card:not(.locked)').first().click();
+    await shadow(page, '.error').waitFor({timeout: 8000});
+    check('polling: non-JSON 200 answers count as misses (5, then an error), they never reset the count or show progress',
+      statusCalls === 5 && (await shadow(page, '.error').textContent()) === 'NoBsDL returned an unexpected answer. Try again.', statusCalls);
+    await context.close();
+  }
+
+  // 1w. 2.9.1: the 2 s cache of a clip's link is per page: a single-page app that reuses the player gets the new clip.
+  {
+    const html = '<!doctype html><html><body style="margin:0"><div id="movie_player" style="position:absolute;left:20px;top:20px;width:640px;height:360px;background:#000"><video style="position:absolute;top:-500px;width:640px;height:360px"></video></div></body></html>';
+    const {context, page, calls} = await setup(browser, {api: happyApi(), html});
+    await page.goto('https://www.youtube.com/watch?v=aaaaaaaaaaa');
+    await inject(page, true);
+    await page.mouse.move(300, 200);
+    const button = page.locator('#nobsdl-video-button');
+    await button.waitFor({state: 'visible', timeout: 3000});
+    await page.evaluate(() => history.pushState({}, '', '/watch?v=bbbbbbbbbbb'));   // same player node, new clip, within 2 s
+    await page.mouse.move(310, 210);
+    await page.waitForTimeout(100);
+    await button.locator('button').click();
+    await shadow(page, '.card').first().waitFor();
+    check('SPA switch within 2 s opens the new clip, not the previous one', calls.some((c) => c.includes('v%3Dbbbbbbbbbbb')) && !calls.some((c) => c.includes('v%3Daaaaaaaaaaa')), calls);
+    await context.close();
+  }
+
+  // 1x2. 2.9.1: redd.it short links and v.redd.it only; image hosts get no button.
+  {
+    const {context, page} = await setup(browser, {api: happyApi()});
+    await page.goto('https://i.redd.it/abcdef123456.jpg');
+    await inject(page, true);
+    check('i.redd.it (an image) gets no button', (await page.locator('#nobsdl-download-widget').count()) === 0);
+    await page.goto('https://v.redd.it/abcdef123456');
+    await inject(page, true);
+    check('v.redd.it (a video) gets the button', (await page.locator('#nobsdl-download-widget').count()) === 1);
     await context.close();
   }
 
@@ -386,7 +472,7 @@ async function main() {
     await shadow(page, '.card').first().waitFor();
     const headings = await shadow(page, '.section h4').allTextContents();
     check('zh-CN: format groups are translated', JSON.stringify(headings) === JSON.stringify(['视频 · MP4', '音频 · MP3']), headings);
-    check('zh-CN: the Supporter note is translated around its link', (await shadow(page, '.note').textContent()) === '🔒 锁定的画质需要付费的NoBsDL Supporter 密钥。其他全部免费。');
+    check('zh-CN: the Supporter note is translated around its link', (await shadow(page, '.note').textContent()) === '🔒 锁定的画质需要付费的NoBsDL Supporter 密钥。其他全部免费。 已付款？刷新');
     const downloadPromise = page.waitForEvent('download');
     await shadow(page, '.card:not(.locked)').first().click();
     await page.waitForFunction(() => {
