@@ -407,7 +407,7 @@ test("2.8.0 panel footer: quiet /apps link translated in all locales and hidden 
   const {isIosDevice, UI_KEYS, UI_TEXT, t, setLocale} = require(SCRIPT.pathname);
   const source = readFileSync(SCRIPT, "utf8");
   const header = source.slice(0, source.indexOf("// ==/UserScript=="));
-  assert.match(header, /^\/\/ @version\s+2\.(?:8|9)\.\d+$/m);
+  assert.match(header, /^\/\/ @version\s+2\.(?:8|9|1\d)\.\d+$/m);
   assert.match(source, /externalLink\(NOBSDL_ORIGIN \+ "\/apps", t\("Android & Windows app"\)\)/);
   assert.match(source, /isIosDevice\(\) \? null : externalLink\(NOBSDL_ORIGIN \+ "\/apps"/);
   assert.ok(UI_KEYS.includes("Android & Windows app"));

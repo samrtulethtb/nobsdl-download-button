@@ -48,8 +48,9 @@ Bilibili, Dailymotion, Pinterest, Bluesky and the other sites above)
 - ⬇️ **A Download button on every video.** With a mouse, the button appears on
   the video or thumbnail you point at: YouTube's player, home, search and
   sidebar thumbnails, videos in X, Reddit, Instagram, Facebook, Bluesky and
-  9GAG feeds, TikTok, Twitch and Bilibili thumbnails. It opens that exact clip. Turn it
-  off from your userscript manager's menu if you prefer only the corner button.
+  9GAG feeds, TikTok, Twitch and Bilibili thumbnails. It opens that exact clip. Want less
+  on screen? **Subtle mode** in your userscript manager's menu leaves just a small
+  icon on videos.
 - 🎯 **Real formats with real sizes.** Every choice (e.g. 720p60 · ~173 MB,
   MP3 320 kbps · ~24 MB) comes from the actual source. Nothing invented.
 - 📊 **Live progress you can trust.** Queue → Download → Process → Ready, with
@@ -110,8 +111,8 @@ bought there shows at once (or tap **Already paid? Refresh**).
   the clip on screen) goes to nobsdl.com to list formats and run the job. Clips
   you merely scroll past or point at are never looked up.
 - No analytics, ads or tracking code in the script. It stores only whether you
-  minimized the button, where you dragged it, whether the buttons on videos are
-  on, and a count of saved files (after 3 it asks for a rating; after "Not
+  minimized the button, where you dragged it, whether the buttons on videos
+  and subtle mode are on, and a count of saved files (after 3 it asks for a rating; after "Not
   now", once more after 15, then never again).
 - Readable, unminified source (MIT).
 

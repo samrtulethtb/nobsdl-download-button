@@ -40,7 +40,7 @@
 // @name:mr      🚀 मोफत व्हिडिओ आणि संगीत डाउनलोडर – YouTube, TikTok, Instagram, X आणि अजून 16 ⚡ पुनर्निर्देशन नाहीत
 // @name:ne      🚀 निःशुल्क भिडियो र संगीत डाउनलोडर – YouTube, TikTok, Instagram, X र थप 16 ⚡ पुनर्निर्देशन छैन
 // @namespace    https://nobsdl.com/
-// @version      2.9.1
+// @version      2.10.0
 // @description  ⚡ Download videos & MP3 right on the page in 2 clicks: no converter sites, no redirects, no popups, no captchas. Hover any video or thumbnail, hit ⬇ Download, pick a real MP4 quality or MP3 with its file size, watch live progress, done. YouTube (Shorts, Music, playlists), TikTok, Instagram Reels, X/Twitter, Facebook, Reddit, Twitch, SoundCloud, Bilibili, Pinterest, Bluesky, Dailymotion & more. Works on phones too. Powered by NoBsDL's own servers.
 // @description:ro  ⚡ Descarcă video și MP3 direct pe pagină, în 2 clicuri: fără convertoare, fără redirecționări, fără popup-uri, fără captcha. Treci cu mouse-ul peste un videoclip, apasă ⬇ Descarcă, alege o calitate MP4 reală sau MP3 cu dimensiunea fișierului, urmărește progresul live. YouTube (Shorts, Music, playlisturi), TikTok, Instagram Reels, X/Twitter, Facebook, Reddit, Twitch, SoundCloud, Bilibili, Pinterest, Bluesky, Dailymotion și altele. Merge și pe telefon. Pe serverele proprii NoBsDL.
 // @description:es  ⚡ Descarga vídeos y MP3 en la página en 2 clics: sin webs de conversión, sin redirecciones, sin ventanas emergentes, sin captchas. Pasa el cursor sobre un vídeo, pulsa ⬇ Descargar, elige una calidad MP4 real o MP3 con su tamaño de archivo y mira el progreso en vivo. YouTube (Shorts, Music, listas), TikTok, Instagram Reels, X/Twitter, Facebook, Reddit, Twitch, SoundCloud, Bilibili, Pinterest, Bluesky, Dailymotion y más. Funciona en el móvil. Con los servidores propios de NoBsDL.
@@ -125,7 +125,9 @@
 // - With a mouse, a "Download" button appears on the video or thumbnail under
 //   the pointer; it only reads the page (the thumbnail's link, the post around
 //   the video). "Turn the buttons on videos on/off" in the userscript
-//   manager's menu hides them.
+//   manager's menu hides them; "Subtle mode" there makes them a
+//   small icon and hides the corner button on pages with a video the icon
+//   works on.
 // - Nothing is requested until you open the panel. Then the public media URL
 //   is sent to https://nobsdl.com only, to list its real formats: the page's
 //   own URL, or on a feed (TikTok For You, X, Reddit, Bluesky, 9GAG,
@@ -140,7 +142,7 @@
 //   again (for up to 2 hours), so a pass bought there shows at once; "Already
 //   paid? Refresh" does the same by hand. The script stores no key, cookie or
 //   history; only whether you collapsed the widget, where you dragged it,
-//   whether buttons on videos are on, how many files it has saved and
+//   whether the buttons on videos and subtle mode are on, how many files it has saved and
 //   how you answered the rating note
 //   (GM_setValue, never sent anywhere).
 // - No analytics, ads or tracking code in this script. If your userscript
@@ -187,7 +189,7 @@
     "Can’t reach NoBsDL. Check your connection.", "NoBsDL took too long to answer. Try again.",
     "NoBsDL couldn’t process this link.", "NoBsDL isn’t available in your country.",
     "NoBsDL returned an unexpected answer. Try again.", "NoBsDL returned an unexpected file link.", "{0} feed",
-    "Turn the buttons on videos on/off", "Download progress", "Already paid? Refresh",
+    "Turn the buttons on videos on/off", "Subtle mode on/off (small icon, no corner button)", "Download progress", "Already paid? Refresh",
     "Android & Windows app",
   ];
   const UI_TEXT = {
@@ -209,7 +211,7 @@
       "无法连接 NoBsDL。请检查网络连接。", "NoBsDL 响应超时。请重试。",
       "NoBsDL 无法处理此链接。", "NoBsDL 在你所在的国家/地区不可用。",
       "NoBsDL 返回了意外的响应。请重试。", "NoBsDL 返回了意外的文件链接。", "{0} 信息流",
-      "开启/关闭视频上的按钮", "下载进度", "已付款？刷新", "Android 与 Windows 应用",
+      "开启/关闭视频上的按钮", "开启/关闭简洁模式（小图标，无角落按钮）", "下载进度", "已付款？刷新", "Android 与 Windows 应用",
     ],
     "zh-TW": [
       "等待空閒的下載位置", "正在連線至 {0}", "正在 NoBsDL 上下載", "正在合併影片和音訊",
@@ -229,7 +231,7 @@
       "無法連線至 NoBsDL。請檢查網路連線。", "NoBsDL 回應逾時。請重試。",
       "NoBsDL 無法處理此連結。", "NoBsDL 在你所在的國家/地區無法使用。",
       "NoBsDL 傳回了非預期的回應。請重試。", "NoBsDL 傳回了非預期的檔案連結。", "{0} 動態",
-      "開啟/關閉影片上的按鈕", "下載進度", "已付款？重新整理", "Android 與 Windows 應用程式",
+      "開啟/關閉影片上的按鈕", "開啟/關閉簡潔模式（小圖示，無角落按鈕）", "下載進度", "已付款？重新整理", "Android 與 Windows 應用程式",
     ],
     ru: [
       "Ожидание свободного слота", "Подключение к {0}", "Загрузка на NoBsDL", "Объединение видео и звука",
@@ -249,7 +251,7 @@
       "Нет связи с NoBsDL. Проверьте подключение.", "NoBsDL слишком долго не отвечает. Попробуйте снова.",
       "NoBsDL не удалось обработать эту ссылку.", "NoBsDL недоступен в вашей стране.",
       "NoBsDL вернул неожиданный ответ. Попробуйте снова.", "NoBsDL вернул неожиданную ссылку на файл.", "Лента {0}",
-      "Включить/выключить кнопки на видео", "Ход загрузки", "Уже оплатили? Обновить", "Приложение для Android и Windows",
+      "Включить/выключить кнопки на видео", "Включить/выключить незаметный режим (значок, без кнопки в углу)", "Ход загрузки", "Уже оплатили? Обновить", "Приложение для Android и Windows",
     ],
     uk: [
       "Очікування вільного слота", "Підключення до {0}", "Завантаження на NoBsDL", "Об’єднання відео та звуку",
@@ -269,7 +271,7 @@
       "Немає зв’язку з NoBsDL. Перевірте підключення.", "NoBsDL занадто довго не відповідає. Спробуйте ще раз.",
       "NoBsDL не вдалося обробити це посилання.", "NoBsDL недоступний у вашій країні.",
       "NoBsDL повернув неочікувану відповідь. Спробуйте ще раз.", "NoBsDL повернув неочікуване посилання на файл.", "Стрічка {0}",
-      "Увімкнути/вимкнути кнопки на відео", "Хід завантаження", "Уже оплатили? Оновити", "Застосунок для Android і Windows",
+      "Увімкнути/вимкнути кнопки на відео", "Увімкнути/вимкнути непомітний режим (значок, без кнопки в кутку)", "Хід завантаження", "Уже оплатили? Оновити", "Застосунок для Android і Windows",
     ],
     es: [
       "Esperando un hueco libre de descarga", "Conectando con {0}", "Descargando en NoBsDL", "Uniendo vídeo y audio",
@@ -289,7 +291,7 @@
       "No se puede conectar con NoBsDL. Revisa tu conexión.", "NoBsDL tardó demasiado en responder. Inténtalo de nuevo.",
       "NoBsDL no pudo procesar este enlace.", "NoBsDL no está disponible en tu país.",
       "NoBsDL devolvió una respuesta inesperada. Inténtalo de nuevo.", "NoBsDL devolvió un enlace de archivo inesperado.", "Feed de {0}",
-      "Activar/desactivar los botones en los vídeos", "Progreso de la descarga", "¿Ya pagaste? Actualizar", "App para Android y Windows",
+      "Activar/desactivar los botones en los vídeos", "Activar/desactivar el modo discreto (icono pequeño, sin botón en la esquina)", "Progreso de la descarga", "¿Ya pagaste? Actualizar", "App para Android y Windows",
     ],
     pt: [
       "Aguardando uma vaga de download", "Conectando a {0}", "Baixando no NoBsDL", "Juntando vídeo e áudio",
@@ -309,7 +311,7 @@
       "Não foi possível conectar ao NoBsDL. Verifique sua conexão.", "O NoBsDL demorou demais para responder. Tente de novo.",
       "O NoBsDL não conseguiu processar este link.", "O NoBsDL não está disponível no seu país.",
       "O NoBsDL retornou uma resposta inesperada. Tente de novo.", "O NoBsDL retornou um link de arquivo inesperado.", "Feed do {0}",
-      "Ativar/desativar os botões nos vídeos", "Progresso do download", "Já pagou? Atualizar", "App para Android e Windows",
+      "Ativar/desativar os botões nos vídeos", "Ativar/desativar o modo discreto (ícone pequeno, sem botão no canto)", "Progresso do download", "Já pagou? Atualizar", "App para Android e Windows",
     ],
     fr: [
       "En attente d’un créneau de téléchargement", "Connexion à {0}", "Téléchargement sur NoBsDL", "Fusion de la vidéo et de l’audio",
@@ -329,7 +331,7 @@
       "Impossible de joindre NoBsDL. Vérifiez votre connexion.", "NoBsDL a mis trop de temps à répondre. Réessayez.",
       "NoBsDL n’a pas pu traiter ce lien.", "NoBsDL n’est pas disponible dans votre pays.",
       "NoBsDL a renvoyé une réponse inattendue. Réessayez.", "NoBsDL a renvoyé un lien de fichier inattendu.", "Fil {0}",
-      "Activer/désactiver les boutons sur les vidéos", "Progression du téléchargement", "Déjà payé ? Actualiser", "App Android et Windows",
+      "Activer/désactiver les boutons sur les vidéos", "Activer/désactiver le mode discret (petite icône, sans bouton dans le coin)", "Progression du téléchargement", "Déjà payé ? Actualiser", "App Android et Windows",
     ],
     de: [
       "Warte auf einen freien Download-Platz", "Verbinde mit {0}", "Lädt auf NoBsDL herunter", "Video und Audio werden zusammengefügt",
@@ -349,7 +351,7 @@
       "NoBsDL ist nicht erreichbar. Prüfe deine Verbindung.", "NoBsDL hat zu lange gebraucht. Versuche es erneut.",
       "NoBsDL konnte diesen Link nicht verarbeiten.", "NoBsDL ist in deinem Land nicht verfügbar.",
       "NoBsDL hat eine unerwartete Antwort geliefert. Versuche es erneut.", "NoBsDL hat einen unerwarteten Dateilink geliefert.", "{0}-Feed",
-      "Buttons auf Videos ein/aus", "Download-Fortschritt", "Schon bezahlt? Aktualisieren", "Android- & Windows-App",
+      "Buttons auf Videos ein/aus", "Dezenter Modus ein/aus (kleines Symbol, keine Schaltfläche in der Ecke)", "Download-Fortschritt", "Schon bezahlt? Aktualisieren", "Android- & Windows-App",
     ],
     it: [
       "In attesa di uno slot di download libero", "Connessione a {0}", "Download su NoBsDL", "Unione di video e audio",
@@ -369,7 +371,7 @@
       "Impossibile raggiungere NoBsDL. Controlla la connessione.", "NoBsDL ha impiegato troppo a rispondere. Riprova.",
       "NoBsDL non è riuscito a elaborare questo link.", "NoBsDL non è disponibile nel tuo paese.",
       "NoBsDL ha restituito una risposta inattesa. Riprova.", "NoBsDL ha restituito un link al file inatteso.", "Feed di {0}",
-      "Attiva/disattiva i pulsanti sui video", "Avanzamento del download", "Hai già pagato? Aggiorna", "App Android e Windows",
+      "Attiva/disattiva i pulsanti sui video", "Attiva/disattiva la modalità discreta (icona piccola, nessun pulsante nell’angolo)", "Avanzamento del download", "Hai già pagato? Aggiorna", "App Android e Windows",
     ],
     pl: [
       "Czekam na wolne miejsce pobierania", "Łączenie z {0}", "Pobieranie na NoBsDL", "Łączenie obrazu i dźwięku",
@@ -389,7 +391,7 @@
       "Brak połączenia z NoBsDL. Sprawdź połączenie.", "NoBsDL odpowiadał zbyt długo. Spróbuj ponownie.",
       "NoBsDL nie mógł przetworzyć tego linku.", "NoBsDL nie jest dostępny w Twoim kraju.",
       "NoBsDL zwrócił nieoczekiwaną odpowiedź. Spróbuj ponownie.", "NoBsDL zwrócił nieoczekiwany link do pliku.", "Kanał {0}",
-      "Włącz/wyłącz przyciski na filmach", "Postęp pobierania", "Już zapłacone? Odśwież", "Aplikacja Android i Windows",
+      "Włącz/wyłącz przyciski na filmach", "Włącz/wyłącz tryb dyskretny (mała ikona, bez przycisku w rogu)", "Postęp pobierania", "Już zapłacone? Odśwież", "Aplikacja Android i Windows",
     ],
     tr: [
       "Boş bir indirme yeri bekleniyor", "{0} sitesine bağlanılıyor", "NoBsDL'de indiriliyor", "Video ve ses birleştiriliyor",
@@ -409,7 +411,7 @@
       "NoBsDL'ye ulaşılamıyor. Bağlantınızı kontrol edin.", "NoBsDL çok geç yanıt verdi. Tekrar deneyin.",
       "NoBsDL bu bağlantıyı işleyemedi.", "NoBsDL ülkenizde kullanılamıyor.",
       "NoBsDL beklenmeyen bir yanıt verdi. Tekrar deneyin.", "NoBsDL beklenmeyen bir dosya bağlantısı verdi.", "{0} akışı",
-      "Videolardaki düğmeleri aç/kapat", "İndirme ilerlemesi", "Ödeme yaptınız mı? Yenile", "Android ve Windows uygulaması",
+      "Videolardaki düğmeleri aç/kapat", "Sade modu aç/kapat (küçük simge, köşede düğme yok)", "İndirme ilerlemesi", "Ödeme yaptınız mı? Yenile", "Android ve Windows uygulaması",
     ],
     id: [
       "Menunggu slot unduhan kosong", "Menghubungkan ke {0}", "Mengunduh di NoBsDL", "Menggabungkan video dan audio",
@@ -429,7 +431,7 @@
       "Tidak dapat terhubung ke NoBsDL. Periksa koneksi Anda.", "NoBsDL terlalu lama merespons. Coba lagi.",
       "NoBsDL tidak dapat memproses tautan ini.", "NoBsDL tidak tersedia di negara Anda.",
       "NoBsDL memberikan respons yang tidak terduga. Coba lagi.", "NoBsDL memberikan tautan file yang tidak terduga.", "Feed {0}",
-      "Aktifkan/nonaktifkan tombol pada video", "Progres unduhan", "Sudah bayar? Muat ulang", "Aplikasi Android & Windows",
+      "Aktifkan/nonaktifkan tombol pada video", "Aktifkan/nonaktifkan mode ringkas (ikon kecil, tanpa tombol di sudut)", "Progres unduhan", "Sudah bayar? Muat ulang", "Aplikasi Android & Windows",
     ],
     vi: [
       "Đang chờ lượt tải trống", "Đang kết nối tới {0}", "Đang tải trên NoBsDL", "Đang ghép video và âm thanh",
@@ -449,7 +451,7 @@
       "Không kết nối được NoBsDL. Hãy kiểm tra kết nối.", "NoBsDL phản hồi quá lâu. Hãy thử lại.",
       "NoBsDL không xử lý được liên kết này.", "NoBsDL không khả dụng ở quốc gia của bạn.",
       "NoBsDL trả về phản hồi không mong đợi. Hãy thử lại.", "NoBsDL trả về liên kết tệp không mong đợi.", "Bảng tin {0}",
-      "Bật/tắt nút trên video", "Tiến trình tải", "Đã thanh toán? Làm mới", "Ứng dụng Android & Windows",
+      "Bật/tắt nút trên video", "Bật/tắt chế độ tối giản (biểu tượng nhỏ, không có nút ở góc)", "Tiến trình tải", "Đã thanh toán? Làm mới", "Ứng dụng Android & Windows",
     ],
     ja: [
       "空きスロットを待っています", "{0} に接続中", "NoBsDL でダウンロード中", "映像と音声を結合中",
@@ -469,7 +471,7 @@
       "NoBsDL に接続できません。接続を確認してください。", "NoBsDL の応答に時間がかかりすぎました。もう一度お試しください。",
       "NoBsDL はこのリンクを処理できませんでした。", "NoBsDL はお住まいの国では利用できません。",
       "NoBsDL から予期しない応答がありました。もう一度お試しください。", "NoBsDL から予期しないファイルリンクが返されました。", "{0} のフィード",
-      "動画上のボタンをオン/オフ", "ダウンロードの進行状況", "支払い済みですか？更新", "Android・Windows アプリ",
+      "動画上のボタンをオン/オフ", "控えめモードをオン/オフ（小さいアイコン、隅のボタンなし）", "ダウンロードの進行状況", "支払い済みですか？更新", "Android・Windows アプリ",
     ],
     ko: [
       "빈 다운로드 슬롯을 기다리는 중", "{0}에 연결 중", "NoBsDL에서 다운로드 중", "영상과 오디오 합치는 중",
@@ -489,7 +491,7 @@
       "NoBsDL에 연결할 수 없습니다. 연결을 확인하세요.", "NoBsDL 응답이 너무 오래 걸렸습니다. 다시 시도하세요.",
       "NoBsDL이 이 링크를 처리하지 못했습니다.", "NoBsDL은 현재 국가에서 사용할 수 없습니다.",
       "NoBsDL이 예상치 못한 응답을 보냈습니다. 다시 시도하세요.", "NoBsDL이 예상치 못한 파일 링크를 보냈습니다.", "{0} 피드",
-      "동영상 위 버튼 켜기/끄기", "다운로드 진행률", "이미 결제하셨나요? 새로고침", "Android 및 Windows 앱",
+      "동영상 위 버튼 켜기/끄기", "간결 모드 켜기/끄기(작은 아이콘, 모서리 버튼 없음)", "다운로드 진행률", "이미 결제하셨나요? 새로고침", "Android 및 Windows 앱",
     ],
   };
 
@@ -978,6 +980,22 @@
     return null;
   }
 
+  // Is there a video on this page that the button under the mouse works on?
+  // Subtle mode hides the corner button only then: a login wall, a player in
+  // a frame, an audio page or a clip whose link can't be read keeps it.
+  function pageVideoReady(doc) {
+    for (const node of doc.querySelectorAll("video, shreddit-player, shreddit-player-2, #movie_player, #shorts-player")) {
+      const rect = node.getBoundingClientRect();
+      if (!bigEnough(rect) || getComputedStyle(node).visibility !== "visible") continue;
+      const url = videoTargetUrl(node, doc);
+      // The page's own player counts while scrolled away; a clip of a feed
+      // only while it is on screen.
+      const onScreen = rect.bottom > 0 && rect.right > 0 && rect.top < window.innerHeight && rect.left < window.innerWidth;
+      if (url && (onScreen || url === singleVideoUrl(doc.location.href))) return true;
+    }
+    return false;
+  }
+
   function sourceUrlFor(currentUrl, matchedPage) {
     if (matchedPage.workflow === "playlist" && matchedPage.listId) {
       const normalized = new URL("https://www.youtube.com/playlist");
@@ -1323,6 +1341,7 @@
     .fab { position: relative; width: 56px; height: 56px; padding: 0; border-radius: 50%; font-size: 15px; font-weight: 850; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 10px 28px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.12) inset; }
     .fab .ico { font-size: 24px; line-height: 1; }
     .fab.ring::before { content: ""; position: absolute; inset: -4px; border-radius: 50%; background: conic-gradient(#3dd6f5 calc(var(--p, 0) * 1turn), rgba(148,163,184,.25) 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); }
+    .root.quiet .dock { visibility: hidden; }
     .root.compact.open .dock { display: none; }
     .root.compact .dock { padding: 0; border: 0; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
     .root.compact .panel { position: fixed; left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: min(82vh, 640px); max-height: min(82dvh, 640px); border-radius: 20px 20px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -1429,7 +1448,12 @@
     try { return window.matchMedia("(max-width: 640px), (pointer: coarse) and (max-width: 1024px)").matches; } catch (_) { return false; }
   }
 
-  function makeWidget(matchedPage, currentUrl) {
+  // `cornerOff()`: subtle mode hides the corner button here. The dock then
+  // shows only a download whose panel was closed: its progress, and for
+  // DONE_VISIBLE_MS its result (save again, another format).
+  const DONE_VISIBLE_MS = 20 * 1000;
+
+  function makeWidget(matchedPage, currentUrl, cornerOff) {
     const host = el("div", {id: WIDGET_ID, "data-platform": matchedPage.platform, "data-workflow": matchedPage.workflow});
     for (const [prop, value] of [["position", "fixed"], ["display", "block"], ["z-index", "2147483647"]]) {
       host.style.setProperty(prop, value, "important");
@@ -1441,7 +1465,7 @@
     const inPage = matchedPage.workflow !== "playlist" && !!gmRequestFunction();
     const state = {
       busy: false, keepView: false, open: false, collapsed: readCollapsed(), token: 0, info: null, choices: null,
-      dockLabel: "", progress: null, primaryButton: null, dragged: false, tapAt: 0, flashTimer: 0,
+      dockLabel: "", progress: null, primaryButton: null, dragged: false, tapAt: 0, flashTimer: 0, doneAt: 0,
       supporterCheckSince: 0, supporterCheckAt: 0,
       // What the panel works on: the page itself, or on a feed the clip
       // picked when the panel opens (or a pasted link).
@@ -1534,9 +1558,15 @@
       else button.style.removeProperty("--p");
     }
 
+    const working = () => state.busy || Date.now() - state.doneAt < DONE_VISIBLE_MS;
+    function paintQuiet() {
+      root.classList.toggle("quiet", cornerOff() && (state.open || !working()));
+    }
+
     function renderDock() {
       dock.replaceChildren();
       state.primaryButton = null;
+      paintQuiet();
       place();
       if (compactUi()) {
         state.primaryButton = el("button", {
@@ -1549,7 +1579,7 @@
         paintFab();
         return;
       }
-      if (state.collapsed) {
+      if (state.collapsed && !cornerOff()) {
         dock.style.padding = "0";
         dock.style.border = "0";
         dock.style.background = "transparent";
@@ -1875,6 +1905,7 @@
             if (!fileUrl) throw Object.assign(new Error(t("NoBsDL returned an unexpected file link.")), {status: 0});
             setPhase("ready", null);
             state.busy = false;
+            state.doneAt = Date.now();
             saveFile(fileUrl, extra);
             return;
           }
@@ -1947,7 +1978,7 @@
 
     shadow.addEventListener("keydown", (event) => { if (event.key === "Escape" && state.open) closePanel(); });
     renderDock();
-    host.__nobsdl = {isBusy: () => state.busy, isOpen: () => state.open, open: openPanel, relayout, onReturn};
+    host.__nobsdl = {isBusy: () => state.busy, isWorking: working, paintQuiet, isOpen: () => state.open, open: openPanel, relayout, onReturn};
     return host;
   }
 
@@ -1957,11 +1988,32 @@
     .hv .ico { font-size: 17px; }
     .hv:hover { filter: brightness(1.1); transform: translateY(-1px); }
     .hv:focus-visible { outline: 3px solid #f8b84e; outline-offset: 2px; }
+    .hv svg { display: none; flex: none; width: 16px; height: 16px; }
+    .hv.small { box-sizing: border-box; height: 32px; min-width: 32px; padding: 0 7px; border-color: rgba(255,255,255,.3); border-radius: 16px; background: rgba(15,23,42,.62); font-weight: 700; opacity: .85; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+    .hv.small svg { display: block; }
+    .hv.small .ico, .hv.small .lbl { display: none; }
+    .hv.small .lbl { padding-right: 4px; white-space: nowrap; }
+    .hv.small:hover, .hv.small:focus-visible { opacity: 1; background: rgba(15,23,42,.92); border-color: rgba(255,255,255,.55); filter: none; transform: none; }
+    .hv.small:hover .lbl, .hv.small:focus-visible .lbl, .hv.small.grown .lbl { display: inline; }
     @media (prefers-reduced-motion: reduce) { .hv { transition: none; } }
   `;
 
+  // Subtle mode (off by default): a small icon on videos and no corner button.
+  const subtle = () => readValue("subtle", false) === true;
+
+  function downloadIcon() {
+    const node = (tag, attrs) => {
+      const n = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [name, value] of Object.entries(attrs)) n.setAttribute(name, value);
+      return n;
+    };
+    const svg = node("svg", {viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "2.4", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true"});
+    svg.append(node("path", {d: "M12 4v11"}), node("path", {d: "M7.5 11.5L12 16l4.5-4.5"}), node("path", {d: "M5 20h14"}));
+    return svg;
+  }
+
   // The floating "⬇ Download" button shown on the video or thumbnail under
-  // the mouse (see inlineTarget). One button for the whole page, placed at
+  // the mouse (see inlineTarget), or a small icon in subtle mode. One button for the whole page, placed at
   // the top-left corner of what it is for.
   function makeInlineButton(onPick) {
     const host = el("div", {id: INLINE_ID});
@@ -1970,8 +2022,22 @@
     }
     const shadow = host.attachShadow({mode: "open"});
     const button = el("button", {class: "hv", type: "button", title: t("Download this video with NoBsDL"), "aria-label": t("Download this video with NoBsDL")},
-      [el("span", {class: "ico", "aria-hidden": "true", text: "⬇"}), el("span", {text: t("Download")})]);
+      [el("span", {class: "ico", "aria-hidden": "true", text: "⬇"}), downloadIcon(), el("span", {class: "lbl", text: t("Download")})]);
     shadow.append(el("style", {text: INLINE_STYLE}), button);
+    // The small icon grows to show its text: its place leaves room for that.
+    let grownWidth = 0;
+    function smallWidth() {
+      if (!grownWidth) {
+        if (!host.isConnected && document.body) document.body.appendChild(host);
+        host.style.setProperty("display", "block", "important");
+        button.classList.add("grown");
+        grownWidth = button.offsetWidth;
+        button.classList.remove("grown");
+      }
+      return grownWidth;
+    }
+    const restyle = () => button.classList.toggle("small", subtle());
+    restyle();
     const cache = new WeakMap();
     let current = null;
     let hideTimer = 0;
@@ -2000,7 +2066,7 @@
       clearTimeout(hideTimer);
       hideTimer = 0;
       current = found;
-      const left = Math.max(4, Math.min(found.rect.left + 8, window.innerWidth - 130));
+      const left = Math.max(4, Math.min(found.rect.left + 8, window.innerWidth - Math.max(130, button.classList.contains("small") ? smallWidth() + 4 : 0)));
       const topPx = Math.max(4, Math.min(found.rect.top + 8, window.innerHeight - 46));
       host.style.setProperty("left", Math.round(left) + "px", "important");
       host.style.setProperty("top", Math.round(topPx) + "px", "important");
@@ -2026,6 +2092,7 @@
     document.documentElement.addEventListener("mouseleave", onLeave);
     return {
       host,
+      restyle,
       destroy() {
         hide();
         document.removeEventListener("mousemove", onMove, {capture: true});
@@ -2046,6 +2113,28 @@
     let signature = "";
     let seenAt = 0;
     let probe = {el: null, at: 0, ok: false};
+    let inline = null;
+    // Subtle mode: whether the corner button is hidden on this page right now.
+    // It comes back when no usable video was seen for CORNER_WAIT_MS, so a
+    // page that is still loading doesn't flash it. Never hidden without a
+    // mouse, or without in-page downloads (its links are the only MP3 choice).
+    const CORNER_WAIT_MS = 4000;
+    let cornerHidden = false;
+    let readyAt = 0;
+    let readyHref = "";
+    const cornerOff = () => cornerHidden;
+
+    function updateCorner(matchedPage, href) {
+      if (!inline || !subtle() || !hoverDevice() || !gmRequestFunction()) {
+        cornerHidden = false;
+        return false;
+      }
+      const playlistPage = Boolean(matchedPage) && matchedPage.workflow === "playlist" && new URL(href).pathname.toLowerCase() !== "/watch";
+      if (readyHref !== href || pageVideoReady(document)) readyAt = Date.now();
+      readyHref = href;
+      cornerHidden = !playlistPage && (!matchedPage || Date.now() - readyAt < CORNER_WAIT_MS);
+      return true;
+    }
 
     // A running download or an open panel stays on screen until it is done
     // or closed, even when the page navigates or the clip scrolls away.
@@ -2071,6 +2160,12 @@
           if (Date.now() - seenAt < 2500) matchedPage = feed;
         }
       }
+      const subtleOn = updateCorner(matchedPage, currentUrl);
+      if (inline) inline.restyle();
+      if (widget && widget.__nobsdl) widget.__nobsdl.paintQuiet();
+      // A finished download stays reachable, also after going to another page.
+      if (subtleOn && widget && widget.isConnected && widget.__nobsdl && widget.__nobsdl.isWorking()) return;
+      if (cornerHidden) matchedPage = null;
       if (!matchedPage) {
         if (widget && !pinned()) {
           widget.remove();
@@ -2083,7 +2178,7 @@
       if (!widget || signature !== nextSignature) {
         if (pinned()) return;
         if (widget) widget.remove();
-        widget = makeWidget(matchedPage, currentUrl);
+        widget = makeWidget(matchedPage, currentUrl, cornerOff);
         signature = nextSignature;
       }
       if (!widget.isConnected && document.body) document.body.appendChild(widget);
@@ -2103,13 +2198,12 @@
         return;
       }
       if (widget) widget.remove();
-      widget = makeWidget(matched, url);
+      widget = makeWidget(matched, url, cornerOff);
       signature = "picked|" + url;
       if (document.body) document.body.appendChild(widget);
       widget.__nobsdl.open();
     }
 
-    let inline = null;
     const inlineWanted = () => readValue("videoButtons", true) !== false;
     if (hoverDevice() && inlineWanted()) inline = makeInlineButton(openTarget);
     if (typeof GM_registerMenuCommand === "function") {
@@ -2119,7 +2213,20 @@
           writeValue("videoButtons", on);
           if (inline) { inline.destroy(); inline = null; }
           if (on && hoverDevice()) inline = makeInlineButton(openTarget);
+          sync();
         });
+        if (hoverDevice()) {
+          GM_registerMenuCommand(t("Subtle mode on/off (small icon, no corner button)"), () => {
+            const on = !subtle();
+            writeValue("subtle", on);
+            // The icon on videos is all that is left, so it has to be on.
+            if (on && !inline) {
+              writeValue("videoButtons", true);
+              inline = makeInlineButton(openTarget);
+            }
+            sync();
+          });
+        }
       } catch (_) { /* optional */ }
     }
 
@@ -2137,7 +2244,7 @@
     NOBSDL_ORIGIN, VIDEO_AUDIO, pageFor, realYoutubePlaylist, sourceUrlFor, targetUrl,
     normalizeChoices, downloadParams, progressView, safeFileUrl, safeStatusPath, formatSize,
     feedPageFor, findFeedTarget, readDock, singleVideoUrl, isIosDevice, t, setLocale, pickLocale, UI_KEYS, UI_TEXT,
-    apiGet, mergeProgress, inlineTarget,
+    apiGet, mergeProgress, inlineTarget, pageVideoReady,
   };
   if (typeof module === "object" && module.exports) {
     module.exports = api;

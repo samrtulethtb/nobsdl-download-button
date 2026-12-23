@@ -670,6 +670,123 @@ async function main() {
     await context.close();
   }
 
+  // Subtle mode, off by default: a small icon on videos that spells out
+  // "Download" when pointed at, and no corner button where the icon works.
+  {
+    const html = '<!doctype html><html><body style="margin:0">'
+      + '<div id="movie_player" style="position:absolute;left:20px;top:20px;width:640px;height:360px;background:#000"><video style="width:640px;height:360px"></video></div>'
+      + '</body></html>';
+    const {context, page, errors} = await setup(browser, {api: happyApi(), html});
+    await page.goto('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabcdefghijkl');
+    await page.addScriptTag({content: GM_POLYFILL + 'window.__menuFns = {}; window.GM_registerMenuCommand = (label, fn) => { window.__menuFns[label] = fn; };'});
+    await inject(page, false);
+    const corner = page.locator('#nobsdl-download-widget');
+    const icon = page.locator('#nobsdl-video-button');
+    const menu = (label) => page.evaluate((l) => window.__menuFns[l](), label);
+    const SUBTLE = 'Subtle mode on/off (small icon, no corner button)';
+    const VIDEOS = 'Turn the buttons on videos on/off';
+    check('the corner button is there by default', (await corner.count()) === 1);
+    await page.mouse.move(400, 250);
+    await icon.waitFor({state: 'visible'});
+    check('the full Download button is the default', (await icon.boundingBox()).width > 80 && await icon.locator('.ico').isVisible() && !(await icon.locator('svg').isVisible()));
+    await menu(SUBTLE);
+    check('subtle mode hides the corner button, and it is stored', (await corner.count()) === 0 && await page.evaluate(() => window.__gmStore['subtle'] === true));
+    const small = await icon.boundingBox();
+    check('subtle mode makes the button on a video a small icon', small.width <= 34 && small.height <= 34, small);
+    await page.mouse.move(small.x + 10, small.y + 10);
+    await page.waitForTimeout(200);
+    check('pointing at the icon spells out Download', (await icon.boundingBox()).width > 80 && await icon.locator('.lbl').isVisible());
+    await page.waitForTimeout(900);
+    check('the corner button stays away', (await corner.count()) === 0);
+    await page.mouse.move(400, 250);
+    await icon.waitFor({state: 'visible'});
+    await icon.locator('button').click();
+    await shadow(page, '.card').first().waitFor();
+    check('the icon still opens the panel, without the corner button under it', await shadow(page, '.panel').isVisible() && !(await shadow(page, '.dock .btn-primary').isVisible()));
+    const downloadPromise = page.waitForEvent('download');
+    await shadow(page, '.card:not(.locked)').nth(1).click();
+    await shadow(page, '.head .btn-icon').click();
+    await page.waitForFunction(() => { const w = document.getElementById('nobsdl-download-widget'); const n = w && w.shadowRoot.querySelector('.dock .btn-primary'); return n && /%$/.test(n.textContent); });
+    check('a closed panel still shows the progress of its download', await shadow(page, '.dock .btn-primary').isVisible());
+    await downloadPromise;
+    await page.waitForTimeout(1000);
+    check('the saved file stays reachable for a moment', await shadow(page, '.dock .btn-primary').isVisible());
+    await shadow(page, '.dock .btn-primary').click();
+    check('opening it shows the result, not a new lookup', await shadow(page, '.panel').isVisible() && (await shadow(page, '.steps').count()) === 1);
+    await menu(SUBTLE);
+    check('leaving subtle mode with the panel open brings the dock back at once', await shadow(page, '.dock .btn-primary').isVisible());
+    await menu(SUBTLE);
+    check('and entering it hides the dock at once', !(await shadow(page, '.dock .btn-primary').isVisible()));
+    await shadow(page, '.head .btn-icon').click();
+    await page.evaluate(() => { const now = Date.now; Date.now = () => now() + 21000; });
+    await page.mouse.move(400, 251);
+    await page.waitForTimeout(900);
+    check('it goes away by itself after that', (await corner.count()) === 0);
+    await menu(VIDEOS);
+    check('turning the icons off too brings the corner button back', (await corner.count()) === 1);
+    await menu(SUBTLE);
+    check('subtle mode off: the corner button stays', (await corner.count()) === 1 && await page.evaluate(() => window.__gmStore['subtle'] === false));
+    await menu(SUBTLE);
+    check('subtle mode on again turns the icons back on', (await corner.count()) === 0 && await page.evaluate(() => window.__gmStore['videoButtons'] === true));
+    check('no page errors with the switches', errors.length === 0, errors);
+    await context.close();
+  }
+  await Promise.all([
+    ['a playlist page', 'https://www.youtube.com/playlist?list=PLabcdefghijkl', {}],
+    ['a SoundCloud track', 'https://soundcloud.com/artist/track-name', {}],
+    ['a phone', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', {viewport: {width: 390, height: 664}, contextOptions: {hasTouch: true, isMobile: true}}],
+    ['an Instagram login wall', 'https://www.instagram.com/reel/ABC_123/', {}],
+    ['a Shorts page without its player', 'https://www.youtube.com/shorts/dQw4w9WgXcQ', {}],
+    ['a TikTok clip whose link can\'t be read', 'https://www.tiktok.com/foryou', {html: '<!doctype html><body><div data-e2e="video-slide-active"><video style="display:block;width:460px;height:700px"></video></div></body>'}],
+    ['a TikTok clip that can\'t be read next to one off screen', 'https://www.tiktok.com/foryou', {html: '<!doctype html><body style="margin:0"><div data-e2e="video-slide-active" style="height:2000px"><video style="display:block;width:460px;height:700px"></video></div><article><div id="xgwrapper-0-7000000000000000002"><video style="display:block;width:460px;height:700px"></video></div><a data-e2e="video-author-avatar" href="/@bob">b</a></article></body>'}],
+    ['an X post with a hidden player', 'https://x.com/someone/status/1790000000000000001', {html: '<!doctype html><body><article><a href="/someone/status/1790000000000000001">1h</a><video style="display:block;width:460px;height:300px;visibility:hidden"></video></article></body>'}],
+  ].map(async ([name, url, options]) => {
+    const {context, page} = await setup(browser, Object.assign({api: happyApi()}, options));
+    await page.goto(url);
+    await page.addScriptTag({content: GM_POLYFILL + "window.__gmStore['subtle'] = true;"});
+    await inject(page, false);
+    const shown = await page.locator('#nobsdl-download-widget').waitFor({state: 'visible', timeout: 9000}).then(() => true, () => false);
+    check('subtle mode keeps the corner button on ' + name, shown);
+    await context.close();
+  }));
+
+  // Subtle mode: a download that finishes after going to a page without a
+  // player stays reachable; and the grown icon stays on screen in German.
+  await Promise.all([(async () => {
+    const html = '<!doctype html><body style="margin:0"><div id="movie_player" style="width:640px;height:360px;background:#000"></div></body>';
+    const {context, page} = await setup(browser, {api: happyApi(), html});
+    await page.goto('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    await page.addScriptTag({content: GM_POLYFILL + "window.__gmStore['subtle'] = true;"});
+    await inject(page, false);
+    await page.mouse.move(300, 200);
+    await page.locator('#nobsdl-video-button button').click();
+    await shadow(page, '.card').first().waitFor();
+    const saved = page.waitForEvent('download');
+    await shadow(page, '.card:not(.locked)').nth(1).click();
+    await shadow(page, '.head .btn-icon').click();
+    await page.evaluate(() => { document.getElementById('movie_player').remove(); history.pushState({}, '', '/shorts/abcdefghijk'); });
+    await saved;
+    await page.waitForTimeout(6000);
+    await shadow(page, '.dock .btn-primary').click();
+    check('subtle mode: the result stays reachable after going to another page', (await shadow(page, '.steps').count()) === 1);
+    await context.close();
+  })(), (async () => {
+    const html = '<!doctype html><body style="margin:0"><a href="/watch?v=abcdefghijk" style="position:absolute;left:1130px;top:20px;width:150px;height:90px;display:block"><img alt="" style="width:150px;height:90px;display:block"></a></body>';
+    const {context, page} = await setup(browser, {api: happyApi(), html, contextOptions: {locale: 'de-DE'}});
+    await page.goto('https://www.youtube.com/');
+    await page.addScriptTag({content: GM_POLYFILL + "window.__gmStore['subtle'] = true;"});
+    await inject(page, false);
+    await page.mouse.move(1200, 80);
+    const icon = page.locator('#nobsdl-video-button');
+    await icon.waitFor({state: 'visible'});
+    const box = await icon.boundingBox();
+    await page.mouse.move(box.x + 8, box.y + 8);
+    await page.waitForTimeout(250);
+    const grown = await icon.boundingBox();
+    check('subtle mode: the icon with its text stays on screen', grown.width > 60 && grown.x + grown.width <= 1280, grown);
+    await context.close();
+  })()]);
+
   await browser.close();
   console.log(`\n${passed} passed, ${failed} failed`);
   if (failed) process.exit(1);
